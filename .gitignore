@@ -4,3 +4,7 @@ dist
 .env.local
 *.local
 .DS_Store
+
+# Android Studio / Gradle lokal
+android/.idea/
+android/gradle/gradle-daemon-jvm.properties
