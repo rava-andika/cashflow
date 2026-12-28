@@ -1,94 +1,97 @@
-# 💸 Cashflow — Expense Tracker
+<div align="center">
+  <img src="public/favicon.svg" alt="Cashflow" width="96" height="96">
 
-Aplikasi pencatat pengeluaran pribadi yang mengutamakan kecepatan input (*frictionless entry*). Cukup ketik `25k makan siang`, transaksi langsung tercatat — lengkap dengan kategori, tanggal, dan grafik pengeluaran.
+  <h1>Cashflow</h1>
+  <p><strong>Pencatat pengeluaran offline-first dengan input teks natural</strong></p>
 
-Dibangun sebagai **Web App (React + TypeScript)** yang mobile-first, lalu dibungkus **Capacitor** agar bisa dijalankan sebagai aplikasi **Android native** dari codebase yang sama. Seluruh data tersimpan **offline di perangkat** menggunakan SQLite (sql.js/WebAssembly) tanpa backend.
+  <p align="center">
+    <img src="https://img.shields.io/badge/Platform-Web_%7C_Android-blue?style=flat-square" alt="Platform">
+    <img src="https://img.shields.io/badge/Storage-SQLite_WASM_%2B_IndexedDB-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="Storage">
+    <img src="https://img.shields.io/badge/Tests-24_Passing-success?style=flat-square" alt="Tests">
+  </p>
 
-## ✨ Fitur
+  <p align="center">
+    Aplikasi pencatat arus kas pribadi untuk web dan Android tanpa server eksternal. Ketik transaksi seperti <code>25k makan siang</code> atau <code>kemarin 20k bensin</code> untuk memetakan nominal, kategori, dan tanggal langsung ke SQLite lokal.
+  </p>
+</div>
 
-- **Input cepat natural** — ketik `25000 Nasi goreng`, `25k makan`, `1,5jt gaji`, atau `kemarin 20k bensin`. Nominal, kategori, dan tanggal dikenali otomatis.
-- **Chip kategori 1 ketuk** — pilih kategori favorit lalu masukkan nominal (atau sebaliknya).
-- **Dashboard** — ringkasan hari ini & bulan ini, perbandingan dengan periode sebelumnya, sisa anggaran, grafik 7 hari, kategori teratas, dan transaksi terbaru.
-- **Laporan & statistik** — grafik area mingguan, grafik batang bulanan, rincian per kategori, riwayat lengkap dengan pencarian dan filter.
-- **Anggaran** — budget bulanan dengan carry-over otomatis, anggaran per kategori, status Aman / Waspada (≥80%) / Melebihi, plus kotak peringatan.
-- **Transaksi berulang** — kos, listrik, langganan, gaji tercatat otomatis tiap bulan; mendukung opsi **akhir bulan** untuk tanggal 29–31.
-- **Edit & Undo** — ubah transaksi lewat bottom sheet, batalkan aksi lewat toast.
-- **Ekspor / Impor & cadangan** — unduh cadangan `.sqlite`, impor kembali, cadangan otomatis sebelum aksi destruktif, dan muat data contoh.
-- **Siap Android** — ekspor file memakai share sheet native (`@capacitor/filesystem` + `@capacitor/share`); tetap berjalan penuh di browser.
-- **Tema gelap "biru senja"** — nyaman dipakai lama di layar HP (lihat [`design.md`](design.md)).
+## Tech Stack
 
-## 🧱 Teknologi
+![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
+![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
 
-| Bagian | Teknologi |
+| Lapisan | Teknologi |
 | --- | --- |
-| Frontend | React 19, TypeScript, Vite |
-| Styling | Tailwind CSS v4, Lucide Icons |
-| State | Zustand |
-| Database | SQLite via sql.js (WASM), dipersist ke IndexedDB |
-| Grafik | Recharts |
-| Android | Capacitor 9 (`android/`) |
-| Testing | Vitest |
+| UI & Routing | React 19, TypeScript, Tailwind CSS v4, Lucide Icons |
+| State | Zustand (`src/store/useCashflowStore.ts`) |
+| Database | SQLite via `sql.js` (WASM), snapshot disimpan ke IndexedDB |
+| Grafik | Recharts (area chart mingguan & bar chart bulanan) |
+| Native Android | Capacitor 9 (`@capacitor/android`, `@capacitor/filesystem`, `@capacitor/share`) |
+| Pengujian | Vitest |
 
-Arsitektur database terisolasi di lapisan repository (`src/db/repo.ts`), sehingga engine SQLite bisa diganti (mis. `@capacitor-community/sqlite`) tanpa mengubah logika bisnis.
+## Fitur
 
-## 🚀 Menjalankan
+- **Input teks natural**: Mengenali format nominal (`25000`, `25k`, `1,5jt`), kata kunci kategori, jenis transaksi (pengeluaran/pemasukan), serta tanggal relatif (`kemarin`, `2 hari lalu`).
+- **Chip kategori cepat**: Pilih kategori dalam satu ketukan lalu masukkan nominal, atau gunakan parser teks.
+- **Dashboard**: Ringkasan pengeluaran hari ini dan bulan berjalan, perbandingan periode sebelumnya, sisa anggaran, tren 7 hari, kategori terbesar, dan transaksi terbaru.
+- **Laporan & riwayat**: Grafik area mingguan, grafik batang bulanan, rincian per kategori, serta pencarian dan filter riwayat transaksi.
+- **Anggaran**: Batas anggaran bulanan dengan carry-over otomatis, anggaran per kategori, dan indikator status (Aman, Waspada >= 80%, Melebihi).
+- **Transaksi berulang**: Pencatatan otomatis bulanan untuk tagihan atau gaji rutin, termasuk opsi akhir bulan untuk tanggal 29-31.
+- **Edit, Undo, & Cadangan**: Ubah transaksi lewat bottom sheet, batalkan aksi lewat toast, serta ekspor/impor file `.sqlite` (mendukung share sheet native di Android dan cadangan otomatis sebelum impor).
 
-Prasyarat: **Node.js 20+** (dan JDK + Android Studio hanya jika ingin build Android).
+## Arsitektur Data
+
+Seluruh data tersimpan secara lokal di perangkat tanpa backend. Engine `sql.js` (SQLite WebAssembly) menjalankan query SQL relasional di browser maupun WebView Android, lalu menyimpan snapshot database ke IndexedDB (`cashflow-store`). Semua query SQL diisolasi di `src/db/repo.ts` sehingga lapisan engine di `src/db/database.ts` dapat diganti ke SQLite native tanpa mengubah logika bisnis atau komponen UI.
+
+## Menjalankan Proyek
+
+Prasyarat: **Node.js 20+**. Untuk build Android diperlukan **JDK** dan **Android Studio**.
 
 ```bash
 # Install dependensi
 npm install
 
-# Jalankan di browser (http://localhost:5173)
+# Jalankan server pengembangan (http://localhost:5173)
 npm run dev
 
 # Jalankan unit test
 npm run test
 
-# Build produksi web → dist/
+# Type-check dan build produksi ke dist/
 npm run build
 ```
 
-### Menjalankan di Android
+Untuk menjalankan di Android:
 
 ```bash
-npm run cap:sync   # build web lalu salin aset ke project Android
-npm run cap:open   # buka project Android di Android Studio
+# Build web dan sinkronisasi aset ke proyek Android
+npm run cap:sync
+
+# Buka proyek Android di Android Studio
+npm run cap:open
 ```
 
-## 📁 Struktur Proyek
+## Struktur Proyek
 
-```
-cashflow/
-├── android/                 # Project native Android (Capacitor)
-├── public/                  # Aset statis (favicon)
-├── src/
-│   ├── components/
-│   │   ├── budget/          # Halaman Anggaran
-│   │   ├── charts/          # Grafik mingguan (Area) & bulanan (Bar)
-│   │   ├── common/          # ConfirmDialog, Toast
-│   │   ├── dashboard/       # HomePage, SummaryCards, ChartPanel, CategoryPanel
-│   │   ├── layout/          # TopBar, BottomNav (FAB + di tengah)
-│   │   ├── reports/         # Laporan + Riwayat lengkap
-│   │   ├── settings/        # Kategori, transaksi berulang, ekspor/impor, cadangan
-│   │   └── transaction/     # QuickAddSheet, EditTransactionSheet, TransactionRow
-│   ├── db/                  # database.ts, schema.sql, repo.ts, seed.ts
-│   ├── store/               # Zustand store
-│   ├── types/               # Interfaces TypeScript
-│   ├── utils/               # parser, rollover (+unit test), date, format, icons, id
-│   ├── App.tsx
-│   └── main.tsx
-├── capacitor.config.ts
-├── design.md                # Panduan visual
-├── project.md               # Spesifikasi & roadmap
-└── package.json
-```
+| Path | Peran |
+| --- | --- |
+| `src/components/` | Komponen UI per fitur (`budget`, `charts`, `common`, `dashboard`, `layout`, `reports`, `settings`, `transaction`) |
+| `src/db/` | Inisialisasi SQLite/IndexedDB (`database.ts`), skema (`schema.sql`), repository query (`repo.ts`), dan data contoh (`seed.ts`) |
+| `src/store/` | Store Zustand untuk state aplikasi dan sinkronisasi UI |
+| `src/utils/` | Parser input cepat (`parser.ts`), logika carry-over anggaran (`rollover.ts`), format angka/tanggal, ikon, dan unit test |
+| `src/types/` | Definisi interface TypeScript |
+| `android/` | Proyek native Android hasil generate Capacitor |
+| `public/` | Aset statis (`favicon.svg`) |
+| `project.md` | Spesifikasi fungsional, skema SQL, dan roadmap |
+| `design.md` | Panduan palet warna, tipografi, dan komponen UI |
 
-## 📖 Dokumentasi
+## Dokumentasi Terkait
 
-- [`project.md`](project.md) — spesifikasi lengkap, skema database, roadmap, dan status implementasi.
-- [`design.md`](design.md) — palet warna, tipografi, dan panduan komponen UI.
+- [Spesifikasi Proyek](project.md)
+- [Panduan Desain](design.md)
 
-## 📄 Lisensi
+## Lisensi
 
-Belum ada lisensi. Hubungi pemilik repositori sebelum menggunakan atau mendistribusikan kode ini.
+Repositori ini bersifat privat (`"private": true` di `package.json`) dan belum memiliki lisensi publik. Hubungi pemilik repositori sebelum menggunakan atau mendistribusikan ulang kode ini.
